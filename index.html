@@ -37,18 +37,19 @@ input { width: 180px; } select { width: 150px; }
 .muted { color: #666; font-size: 13px; }
 .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 @media (max-width: 700px) { .hero h1 { font-size: 34px; } .grid2 { grid-template-columns: 1fr; } input { width: 100%; } }
-#chesswrap { position: relative; width: 468px; max-width: 100%; margin: 0 auto; }
-#chessboard { display: grid; grid-template-columns: repeat(9, 52px); grid-template-rows: repeat(10, 52px); gap: 0; background: #f5d9a0; border: 4px solid #8b5a2b; width: 468px; margin: 0 auto; position: relative; }
-.cell { width: 52px; height: 52px; display: flex; align-items: center; justify-content: center; cursor: pointer; border: 1px solid #d9b380; position: relative; }
-.cell.sel { background: #fde68a; }
-.cell.hint:after { content: ''; position: absolute; width: 14px; height: 14px; border-radius: 50%; background: #2563eb; opacity: 0.75; pointer-events: none; z-index: 3; }
-.piece { width: 46px; height: 46px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 26px; font-weight: 700; font-family: 'Noto Serif SC', 'STKaiti', 'KaiTi', serif; background: radial-gradient(circle at 35% 30%, #fffbe6 0%, #f7dd9a 55%, #eec27a 100%); border: 2px solid #7c4a1e; box-shadow: inset 0 0 0 2px #f7dc9e, inset 0 0 0 4px #7c4a1e, 0 2px 5px rgba(0,0,0,0.35); user-select: none; }
+#chesswrap { position: relative; width: 452px; max-width: 100%; margin: 0 auto; height: 502px; }
+#chessboard { position: relative; width: 452px; height: 502px; background: #f5d9a0; border: 4px solid #8b5a2b; margin: 0 auto; }
+#chessboard svg { position: absolute; left: 0; top: 0; z-index: 1; }
+.chesspoint { position: absolute; width: 50px; height: 50px; margin-left: -25px; margin-top: -25px; display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 3; }
+.chesspoint.sel { background: rgba(253, 230, 138, 0.75); border-radius: 50%; }
+.chesspoint.hint:after { content: ''; position: absolute; width: 14px; height: 14px; border-radius: 50%; background: #2563eb; opacity: 0.85; pointer-events: none; z-index: 4; }
+.piece { width: 46px; height: 46px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 26px; font-weight: 700; font-family: 'Noto Serif SC', 'STKaiti', 'KaiTi', serif; background: radial-gradient(circle at 35% 30%, #fffbe6 0%, #f7dd9a 55%, #eec27a 100%); border: 2px solid #7c4a1e; box-shadow: inset 0 0 0 2px #f7dc9e, inset 0 0 0 4px #7c4a1e, 0 2px 5px rgba(0,0,0,0.35); user-select: none; pointer-events: none; position: relative; z-index: 2; }
 .piece.red { color: #c0272d; }
 .piece.black { color: #1a1a1a; }
-.cell.sel .piece { outline: 3px solid #f59e0b; transform: scale(1.08); }
-.river { position: absolute; top: 47%; font-size: 26px; font-weight: 700; color: #8b5a2b; font-family: 'Noto Serif SC', 'STKaiti', 'KaiTi', serif; letter-spacing: 6px; pointer-events: none; z-index: 1; }
-.river.l { left: 58px; } .river.r { right: 58px; }
-@media (max-width: 520px) { #chessboard { width: 360px; grid-template-columns: repeat(9, 40px); grid-template-rows: repeat(10, 40px); } #chesswrap { width: 360px; } .cell { width: 40px; height: 40px; } .piece { width: 36px; height: 36px; font-size: 20px; } .river { font-size: 20px; } .river.l { left: 44px; } .river.r { right: 44px; } }
+.chesspoint.sel .piece { outline: 3px solid #f59e0b; }
+.river { position: absolute; top: 234px; font-size: 24px; font-weight: 700; color: #8b5a2b; font-family: 'Noto Serif SC', 'STKaiti', 'KaiTi', serif; letter-spacing: 6px; pointer-events: none; z-index: 1; }
+.river.l { left: 66px; } .river.r { right: 66px; }
+@media (max-width: 520px) { #chesswrap { transform: scale(0.78); transform-origin: top center; height: 392px; } }
 #factbox { font-size: 20px; line-height: 1.7; background: #f5f3ff; border-left: 6px solid #7c3aed; padding: 18px; border-radius: 12px; min-height: 90px; }
 #breathcircle { width: 220px; height: 220px; border-radius: 50%; margin: 20px auto; background: radial-gradient(circle, #67e8f9, #0891b2); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 26px; font-weight: 700; transition: width 1s, height 1s; }
 #doodle { border: 2px solid #059669; border-radius: 12px; background: #fff; touch-action: none; max-width: 100%; }
@@ -259,13 +260,52 @@ function newChessGame() {
   document.getElementById('chessstatus').textContent = '轮到你了（红方）';
   drawChess();
 }
-function drawChess() {
+function chessXY(c, r) { return { x: 26 + c * 50, y: 26 + r * 50 }; }
+function buildChessBoard() {
   var el = document.getElementById('chessboard');
-  el.innerHTML = '';
+  if (el.getAttribute('data-built')) { return; }
+  el.setAttribute('data-built', '1');
+  var NS = 'http://www.w3.org/2000/svg';
+  var svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('width', '452');
+  svg.setAttribute('height', '502');
+  svg.setAttribute('viewBox', '0 0 452 502');
+  function line(x1, y1, x2, y2) {
+    var l = document.createElementNS(NS, 'line');
+    l.setAttribute('x1', String(x1)); l.setAttribute('y1', String(y1));
+    l.setAttribute('x2', String(x2)); l.setAttribute('y2', String(y2));
+    l.setAttribute('stroke', '#8b5a2b'); l.setAttribute('stroke-width', '2');
+    svg.appendChild(l);
+  }
+  var c, r, p1, p2;
+  for (r = 0; r < 10; r++) {
+    p1 = chessXY(0, r); p2 = chessXY(8, r);
+    line(p1.x, p1.y, p2.x, p2.y);
+  }
+  for (c = 0; c < 9; c++) {
+    p1 = chessXY(c, 0); p2 = chessXY(c, 4);
+    line(p1.x, p1.y, p2.x, p2.y);
+    p1 = chessXY(c, 5); p2 = chessXY(c, 9);
+    line(p1.x, p1.y, p2.x, p2.y);
+  }
+  p1 = chessXY(3, 0); p2 = chessXY(5, 2); line(p1.x, p1.y, p2.x, p2.y);
+  p1 = chessXY(5, 0); p2 = chessXY(3, 2); line(p1.x, p1.y, p2.x, p2.y);
+  p1 = chessXY(3, 7); p2 = chessXY(5, 9); line(p1.x, p1.y, p2.x, p2.y);
+  p1 = chessXY(5, 7); p2 = chessXY(3, 9); line(p1.x, p1.y, p2.x, p2.y);
+  el.appendChild(svg);
+}
+function drawChess() {
+  buildChessBoard();
+  var el = document.getElementById('chessboard');
+  var old = el.querySelectorAll('.chesspoint');
+  for (var oi = 0; oi < old.length; oi++) { old[oi].parentNode.removeChild(old[oi]); }
   for (var r = 0; r < 10; r++) {
     for (var c = 0; c < 9; c++) {
+      var pt = chessXY(c, r);
       var cell = document.createElement('div');
-      cell.className = 'cell';
+      cell.className = 'chesspoint';
+      cell.style.left = pt.x + 'px';
+      cell.style.top = pt.y + 'px';
       cell.setAttribute('data-r', String(r));
       cell.setAttribute('data-c', String(c));
       var p = chessBoard[r][c];
