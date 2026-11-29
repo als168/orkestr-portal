@@ -37,11 +37,18 @@ input { width: 180px; } select { width: 150px; }
 .muted { color: #666; font-size: 13px; }
 .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 @media (max-width: 700px) { .hero h1 { font-size: 34px; } .grid2 { grid-template-columns: 1fr; } input { width: 100%; } }
-#chessboard { display: grid; grid-template-columns: repeat(9, 52px); grid-template-rows: repeat(10, 52px); gap: 0; background: #f5d9a0; border: 4px solid #8b5a2b; width: 468px; margin: 0 auto; }
-.cell { width: 52px; height: 52px; display: flex; align-items: center; justify-content: center; font-size: 30px; font-weight: 700; cursor: pointer; border: 1px solid #d9b380; position: relative; }
+#chesswrap { position: relative; width: 468px; max-width: 100%; margin: 0 auto; }
+#chessboard { display: grid; grid-template-columns: repeat(9, 52px); grid-template-rows: repeat(10, 52px); gap: 0; background: #f5d9a0; border: 4px solid #8b5a2b; width: 468px; margin: 0 auto; position: relative; }
+.cell { width: 52px; height: 52px; display: flex; align-items: center; justify-content: center; cursor: pointer; border: 1px solid #d9b380; position: relative; }
 .cell.sel { background: #fde68a; }
-.cell.hint { background: #bfdbfe; }
-.cell.red { color: #dc2626; } .cell.black { color: #111; }
+.cell.hint:after { content: ''; position: absolute; width: 14px; height: 14px; border-radius: 50%; background: #2563eb; opacity: 0.75; pointer-events: none; z-index: 3; }
+.piece { width: 46px; height: 46px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 26px; font-weight: 700; font-family: 'Noto Serif SC', 'STKaiti', 'KaiTi', serif; background: radial-gradient(circle at 35% 30%, #fffbe6 0%, #f7dd9a 55%, #eec27a 100%); border: 2px solid #7c4a1e; box-shadow: inset 0 0 0 2px #f7dc9e, inset 0 0 0 4px #7c4a1e, 0 2px 5px rgba(0,0,0,0.35); user-select: none; }
+.piece.red { color: #c0272d; }
+.piece.black { color: #1a1a1a; }
+.cell.sel .piece { outline: 3px solid #f59e0b; transform: scale(1.08); }
+.river { position: absolute; top: 47%; font-size: 26px; font-weight: 700; color: #8b5a2b; font-family: 'Noto Serif SC', 'STKaiti', 'KaiTi', serif; letter-spacing: 6px; pointer-events: none; z-index: 1; }
+.river.l { left: 58px; } .river.r { right: 58px; }
+@media (max-width: 520px) { #chessboard { width: 360px; grid-template-columns: repeat(9, 40px); grid-template-rows: repeat(10, 40px); } #chesswrap { width: 360px; } .cell { width: 40px; height: 40px; } .piece { width: 36px; height: 36px; font-size: 20px; } .river { font-size: 20px; } .river.l { left: 44px; } .river.r { right: 44px; } }
 #factbox { font-size: 20px; line-height: 1.7; background: #f5f3ff; border-left: 6px solid #7c3aed; padding: 18px; border-radius: 12px; min-height: 90px; }
 #breathcircle { width: 220px; height: 220px; border-radius: 50%; margin: 20px auto; background: radial-gradient(circle, #67e8f9, #0891b2); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 26px; font-weight: 700; transition: width 1s, height 1s; }
 #doodle { border: 2px solid #059669; border-radius: 12px; background: #fff; touch-action: none; max-width: 100%; }
@@ -86,9 +93,9 @@ iframe.excal { width: 100%; height: 600px; border: 2px solid #4f46e5; border-rad
 
 <section class="panel" id="panel-chess" style="border-top-color:#dc2626">
 <h2>♞ 象棋对弈</h2>
-<p class="sub">你执红先行，对手是电脑（黑）。电脑有子可吃就吃，没得吃就随机走一手。点一个自己的子，再点一个带蓝底的格子就是走棋。</p>
+<p class="sub">你执红先行，对手是电脑（黑）。电脑有子可吃就吃，没得吃就随机走一手。点一个自己的棋子，再点一个带蓝点的格子就是走棋。</p>
 <p id="chessstatus" style="font-weight:700">轮到你了（红方）</p>
-<div id="chessboard"></div>
+<div id="chesswrap"><span class="river l">楚 河</span><span class="river r">汉 界</span><div id="chessboard"></div></div>
 <p id="chesscaptured" class="muted"></p>
 <div style="text-align:center">
 <button class="btn" onclick="newChessGame()">重新开局</button>
@@ -263,8 +270,10 @@ function drawChess() {
       cell.setAttribute('data-c', String(c));
       var p = chessBoard[r][c];
       if (p) {
-        cell.textContent = Chess.pieceName(p.t, p.c);
-        cell.classList.add(p.c);
+        var pd = document.createElement('div');
+        pd.className = 'piece ' + p.c;
+        pd.textContent = Chess.pieceName(p.t, p.c);
+        cell.appendChild(pd);
       }
       if (chessSel && chessSel.r === r && chessSel.c === c) { cell.classList.add('sel'); }
       for (var h = 0; h < chessHints.length; h++) {
