@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>老飘的七合一门户</title>
+<link href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; font-family: 'Noto Sans SC', sans-serif; background: #f6f2ff; color: #222; }
+.hero { background: linear-gradient(135deg, #6a11cb 0%, #2575fc 45%, #ff6a88 100%); color: #fff; padding: 42px 20px 30px; text-align: center; position: relative; overflow: hidden; }
+.hero:after { content: '箱'; position: absolute; right: 8px; top: -30px; font-size: 220px; opacity: 0.12; font-family: 'ZCOOL KuaiLe', sans-serif; }
+.hero h1 { font-family: 'ZCOOL KuaiLe', 'Noto Sans SC', sans-serif; font-size: 52px; margin: 0; letter-spacing: 2px; }
+.hero p { margin: 10px 0 0; font-size: 17px; opacity: 0.95; }
+.hero .hl { color: #ffe066; }
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; padding: 16px 12px 4px; max-width: 1100px; margin: 0 auto; }
+.tabbtn { border: none; cursor: pointer; padding: 10px 16px; border-radius: 999px; font-size: 15px; font-weight: 700; color: #fff; opacity: 0.85; font-family: 'Noto Sans SC', sans-serif; }
+.tabbtn.active { opacity: 1; outline: 3px solid #fff; box-shadow: 0 4px 14px rgba(0,0,0,0.25); transform: scale(1.05); }
+.tabbtn.c1 { background: #f97316; } .tabbtn.c2 { background: #dc2626; } .tabbtn.c3 { background: #7c3aed; }
+.tabbtn.c4 { background: #059669; } .tabbtn.c5 { background: #0891b2; } .tabbtn.c6 { background: #db2777; }
+.tabbtn.c7 { background: #4f46e5; }
+.wrap { max-width: 1100px; margin: 0 auto; padding: 12px; }
+.panel { display: none; background: #fff; border-radius: 16px; padding: 20px; box-shadow: 0 6px 24px rgba(0,0,0,0.08); border-top: 6px solid #888; margin-bottom: 20px; }
+.panel.show { display: block; }
+.panel h2 { font-family: 'ZCOOL KuaiLe', sans-serif; font-size: 28px; margin: 0 0 6px; }
+.panel .sub { color: #666; margin: 0 0 16px; }
+.card { border: 1px solid #eee; border-left: 6px solid #888; border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; background: #fff; }
+.card .t { font-weight: 700; font-size: 17px; }
+.badge { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 12px; color: #fff; margin-left: 6px; }
+.b-ok { background: #16a34a; } .b-warn { background: #d97706; } .b-bad { background: #dc2626; } .b-info { background: #2563eb; }
+.btn { border: none; cursor: pointer; padding: 8px 16px; border-radius: 8px; background: #4f46e5; color: #fff; font-size: 14px; margin: 4px 4px 4px 0; }
+.btn.ghost { background: #e5e7eb; color: #222; }
+.btn.danger { background: #dc2626; }
+input, select, textarea { padding: 8px; border: 1px solid #ccc; border-radius: 8px; font-size: 14px; margin: 4px 4px 4px 0; font-family: inherit; }
+input { width: 180px; } select { width: 150px; }
+.expiring { background: #fef3c7; border-color: #f59e0b; }
+.muted { color: #666; font-size: 13px; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 700px) { .hero h1 { font-size: 34px; } .grid2 { grid-template-columns: 1fr; } input { width: 100%; } }
+#chessboard { display: grid; grid-template-columns: repeat(9, 52px); grid-template-rows: repeat(10, 52px); gap: 0; background: #f5d9a0; border: 4px solid #8b5a2b; width: 468px; margin: 0 auto; }
+.cell { width: 52px; height: 52px; display: flex; align-items: center; justify-content: center; font-size: 30px; font-weight: 700; cursor: pointer; border: 1px solid #d9b380; position: relative; }
+.cell.sel { background: #fde68a; }
+.cell.hint { background: #bfdbfe; }
+.cell.red { color: #dc2626; } .cell.black { color: #111; }
+#factbox { font-size: 20px; line-height: 1.7; background: #f5f3ff; border-left: 6px solid #7c3aed; padding: 18px; border-radius: 12px; min-height: 90px; }
+#breathcircle { width: 220px; height: 220px; border-radius: 50%; margin: 20px auto; background: radial-gradient(circle, #67e8f9, #0891b2); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 26px; font-weight: 700; transition: width 1s, height 1s; }
+#doodle { border: 2px solid #059669; border-radius: 12px; background: #fff; touch-action: none; max-width: 100%; }
+.choice { display: block; width: 100%; text-align: left; padding: 12px; margin: 8px 0; border-radius: 10px; border: 2px solid #db2777; background: #fdf2f8; cursor: pointer; font-size: 15px; }
+.story { font-size: 17px; line-height: 1.8; }
+iframe.excal { width: 100%; height: 600px; border: 2px solid #4f46e5; border-radius: 12px; }
+</style>
+</head>
+<body>
+<div class="hero">
+<h1>老飘的七合一门户</h1>
+<p>一个地址，<span class="hl">七种</span>玩法：雷达、象棋、冷知识、画板、呼吸、小说、白板</p>
+</div>
+<div class="tabs" id="tabs">
+<button class="tabbtn c1 active" data-tab="radar">📡 免费资源雷达</button>
+<button class="tabbtn c2" data-tab="chess">♞ 象棋对弈</button>
+<button class="tabbtn c3" data-tab="facts">💡 冷知识日报</button>
+<button class="tabbtn c4" data-tab="doodle">🎨 涂鸦画板</button>
+<button class="tabbtn c5" data-tab="breath">🌬️ 冥想呼吸</button>
+<button class="tabbtn c6" data-tab="novel">📖 互动选择小说</button>
+<button class="tabbtn c7" data-tab="excal">📋 Excalidraw</button>
+</div>
+<div class="wrap">
+
+<section class="panel show" id="panel-radar" style="border-top-color:#f97316">
+<h2>📡 免费资源雷达</h2>
+<p class="sub">全网免费 VPS、免费套餐、免费 API，哪些还在、哪些快到期，一张表盯着。数据存在服务器 data.json，重新部署会回到种子列表，改动前记得点导出备份。</p>
+<div>
+<input id="q" placeholder="搜名字 / 备注" oninput="renderRadar()">
+<select id="cat" onchange="renderRadar()"><option value="">全部类别</option><option>算力</option><option>云电脑</option><option>托管</option><option>域名</option><option>工具</option></select>
+<select id="st" onchange="renderRadar()"><option value="">全部状态</option><option>可用</option><option>受限</option><option>待验证</option><option>已到期</option></select>
+<button class="btn" onclick="exportRadar()">导出备份</button>
+</div>
+<div id="radarlist" style="margin-top:12px"></div>
+<h3>加一条</h3>
+<div>
+<input id="n_name" placeholder="名字"><input id="n_cat" placeholder="类别"><input id="n_status" placeholder="状态：可用/受限">
+<input id="n_quota" placeholder="额度"><input id="n_expiry" placeholder="到期日 2026-12-01"><input id="n_note" placeholder="备注" style="width:260px">
+<button class="btn" onclick="addResource()">添加</button>
+</div>
+</section>
+
+<section class="panel" id="panel-chess" style="border-top-color:#dc2626">
+<h2>♞ 象棋对弈</h2>
+<p class="sub">你执红先行，对手是电脑（黑）。电脑有子可吃就吃，没得吃就随机走一手。点一个自己的子，再点一个带蓝底的格子就是走棋。</p>
+<p id="chessstatus" style="font-weight:700">轮到你了（红方）</p>
+<div id="chessboard"></div>
+<p id="chesscaptured" class="muted"></p>
+<div style="text-align:center">
+<button class="btn" onclick="newChessGame()">重新开局</button>
+<button class="btn ghost" onclick="undoChess()">悔棋一步</button>
+</div>
+</section>
+
+<section class="panel" id="panel-facts" style="border-top-color:#7c3aed">
+<h2>💡 冷知识日报</h2>
+<p class="sub">每天一条，按日期轮换，不会天天重复同一条。</p>
+<div id="factbox"></div>
+<p id="factdate" class="muted"></p>
+<button class="btn" onclick="randomFact()">换一条</button>
+<button class="btn ghost" onclick="copyFact()">复制这条</button>
+</section>
+
+<section class="panel" id="panel-doodle" style="border-top-color:#059669">
+<h2>🎨 涂鸦画板</h2>
+<p class="sub">随手画，画完能下载 PNG。画只存在你自己的浏览器里，不上传服务器。</p>
+<div>
+颜色 <input type="color" id="brushcolor" value="#dc2626" style="width:50px">
+粗细 <input type="range" id="brushsize" min="1" max="30" value="5" style="width:120px">
+<button class="btn" id="eraserbtn" onclick="toggleEraser()">橡皮擦</button>
+<button class="btn ghost" onclick="undoDoodle()">撤销</button>
+<button class="btn ghost" onclick="clearDoodle()">清空</button>
+<button class="btn" onclick="downloadDoodle()">下载 PNG</button>
+</div>
+<canvas id="doodle" width="900" height="480"></canvas>
+</section>
+
+<section class="panel" id="panel-breath" style="border-top-color:#0891b2">
+<h2>🌬️ 冥想呼吸</h2>
+<p class="sub">跟着圆圈吸气、屏住、呼气。4-7-8 是放松助眠，方形呼吸是稳住心神。</p>
+<div>
+<select id="breathmode"><option value="478">4-7-8：吸气4秒 / 屏住7秒 / 呼气8秒</option><option value="box">方形呼吸：吸气4 / 屏住4 / 呼气4 / 屏住4</option></select>
+<select id="breathdur"><option value="60">1 分钟</option><option value="180">3 分钟</option><option value="300">5 分钟</option></select>
+<button class="btn" id="breathbtn" onclick="toggleBreath()">开始</button>
+</div>
+<div id="breathcircle">准备</div>
+<p style="text-align:center">今天已完成 <span id="breathcount">0</span> 次</p>
+</section>
+
+<section class="panel" id="panel-novel" style="border-top-color:#db2777">
+<h2>📖 互动选择小说</h2>
+<p class="sub">《深夜便利店的灯》——原创短篇，每段结尾两个选择，你的票真的会被记下来，票数是全站所有人一起投的。</p>
+<div id="novelbox"></div>
+<div>
+<button class="btn ghost" onclick="novelBack()">回上一段</button>
+<button class="btn ghost" onclick="novelRestart()">从头开始</button>
+</div>
+</section>
+
+<section class="panel" id="panel-excal" style="border-top-color:#4f46e5">
+<h2>📋 Excalidraw</h2>
+<p class="sub">完整在线白板，直接嵌在这里用。注意：在这里画的东西存在 Excalidraw 那边，不会保存到这个门户的服务器；想存下来请在白板里自己导出。轻量随手画请用“涂鸦画板”那个标签。</p>
+<p><a class="btn" href="https://excalidraw.com" target="_blank" rel="noopener" style="text-decoration:none;display:inline-block">在新窗口打开 Excalidraw</a></p>
+<iframe class="excal" src="https://excalidraw.com" title="Excalidraw"></iframe>
+</section>
+
+</div>
+<script src="chess.js"></script>
+<script>
+'use strict';
+// ---- tabs ----
+var tabbtns = document.querySelectorAll('.tabbtn');
+for (var ti = 0; ti < tabbtns.length; ti++) {
+  tabbtns[ti].addEventListener('click', function () {
+    for (var j = 0; j < tabbtns.length; j++) { tabbtns[j].classList.remove('active'); }
+    this.classList.add('active');
+    var panels = document.querySelectorAll('.panel');
+    for (var k = 0; k < panels.length; k++) { panels[k].classList.remove('show'); }
+    var id = 'panel-' + this.getAttribute('data-tab');
+    document.getElementById(id).classList.add('show');
+  });
+}
+
+// ---- radar ----
+var resources = [];
+function daysUntil(exp) {
+  if (!exp) { return null; }
+  var parts = exp.split('-');
+  if (parts.length !== 3) { return null; }
+  var d = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
+  var now = new Date();
+  var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  return Math.round((d.getTime() - today.getTime()) / 86400000);
+}
+function statusClass(s) {
+  if (s === '可用') { return 'b-ok'; }
+  if (s === '已到期') { return 'b-bad'; }
+  if (s === '受限') { return 'b-warn'; }
+  return 'b-info';
+}
+function renderRadar() {
+  var q = document.getElementById('q').value.toLowerCase();
+  var cat = document.getElementById('cat').value;
+  var st = document.getElementById('st').value;
+  var html = '';
+  for (var i = 0; i < resources.length; i++) {
+    var r = resources[i];
+    if (cat && r.category !== cat) { continue; }
+    if (st && r.status !== st) { continue; }
+    if (q && (r.name || '').toLowerCase().indexOf(q) < 0 && (r.note || '').toLowerCase().indexOf(q) < 0) { continue; }
+    var du = daysUntil(r.expiry || '');
+    var expHtml = '';
+    var cls = 'card';
+    if (du !== null) {
+      if (du < 0) { expHtml = ' · 已过期 ' + (0 - du) + ' 天'; cls = 'card expiring'; }
+      else if (du <= 7) { expHtml = ' · 还有 ' + du + ' 天到期'; cls = 'card expiring'; }
+      else { expHtml = ' · 到期 ' + r.expiry; }
+    }
+    html += '<div class="' + cls + '" style="border-left-color:#f97316"><div class="t">' + esc(r.name) + '<span class="badge ' + statusClass(r.status) + '">' + esc(r.status) + '</span><span class="badge b-info">' + esc(r.category || '') + '</span></div><div>额度：' + esc(r.quota || '—') + expHtml + '</div><div class="muted">' + esc(r.note || '') + '</div><button class="btn ghost" onclick="delResource(' + "'" + r.id + "'" + ')">删除</button></div>';
+  }
+  if (!html) { html = '<p class="muted">没有符合的资源。</p>'; }
+  document.getElementById('radarlist').innerHTML = html;
+}
+function esc(s) {
+  s = String(s || '');
+  return s.split('&').join('&amp;').split('<').join('&lt;').split('>').join('&gt;').split('"').join('&quot;');
+}
+function loadRadar() {
+  fetch('/api/resources').then(function (res) { return res.json(); }).then(function (data) {
+    resources = data || [];
+    renderRadar();
+  }).catch(function () {
+    document.getElementById('radarlist').innerHTML = '<p class="muted">加载失败，请刷新再试。</p>';
+  });
+}
+function addResource() {
+  var item = {
+    name: document.getElementById('n_name').value.trim(),
+    category: document.getElementById('n_cat').value.trim() || '工具',
+    status: document.getElementById('n_status').value.trim() || '可用',
+    quota: document.getElementById('n_quota').value.trim(),
+    expiry: document.getElementById('n_expiry').value.trim(),
+    note: document.getElementById('n_note').value.trim()
+  };
+  if (!item.name) { alert('先填名字'); return; }
+  fetch('/api/resources', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'add', item: item }) }).then(function () { loadRadar(); });
+}
+function delResource(id) {
+  if (!confirm('确定删除这条吗？')) { return; }
+  fetch('/api/resources', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'delete', id: id }) }).then(function () { loadRadar(); });
+}
+function exportRadar() { window.open('/api/resources/export', '_blank'); }
+
+// ---- chess ----
+var chessBoard = null;
+var chessTurn = 'red';
+var chessSel = null;
+var chessHints = [];
+var chessHistory = [];
+var chessCaptured = { red: [], black: [] };
+var chessOver = false;
+var chessBusy = false;
+function newChessGame() {
+  chessBoard = Chess.createInitialBoard();
+  chessTurn = 'red'; chessSel = null; chessHints = [];
+  chessHistory = []; chessCaptured = { red: [], black: [] };
+  chessOver = false; chessBusy = false;
+  document.getElementById('chessstatus').textContent = '轮到你了（红方）';
+  drawChess();
+}
+function drawChess() {
+  var el = document.getElementById('chessboard');
+  el.innerHTML = '';
+  for (var r = 0; r < 10; r++) {
+    for (var c = 0; c < 9; c++) {
+      var cell = document.createElement('div');
+      cell.className = 'cell';
+      cell.setAttribute('data-r', String(r));
+      cell.setAttribute('data-c', String(c));
+      var p = chessBoard[r][c];
+      if (p) {
+        cell.textContent = Chess.pieceName(p.t, p.c);
+        cell.classList.add(p.c);
+      }
+      if (chessSel && chessSel.r === r && chessSel.c === c) { cell.classList.add('sel'); }
+      for (var h = 0; h < chessHints.length; h++) {
+        if (chessHints[h].r === r && chessHints[h].c === c) { cell.classList.add('hint'); }
+      }
+      cell.addEventListener('click', onChessCell);
+      el.appendChild(cell);
+    }
+  }
+  var cap = '吃掉的棋子：红方吃掉 ';
+  cap += chessCaptured.red.length ? chessCaptured.red.join('、') : '无';
+  cap += '；黑方吃掉 ';
+  cap += chessCaptured.black.length ? chessCaptured.black.join('、') : '无';
+  document.getElementById('chesscaptured').textContent = cap;
+}
+function onChessCell(e) {
+  if (chessOver || chessBusy || chessTurn !== 'red') { return; }
+  var r = parseInt(e.currentTarget.getAttribute('data-r'), 10);
+  var c = parseInt(e.currentTarget.getAttribute('data-c'), 10);
+  var p = chessBoard[r][c];
+  if (chessSel) {
+    for (var i = 0; i < chessHints.length; i++) {
+      if (chessHints[i].r === r && chessHints[i].c === c) {
+        doChessMove(chessSel, { r: r, c: c }, 'red');
+        chessSel = null; chessHints = [];
+        drawChess();
+        afterRedMove();
+        return;
+      }
+    }
+  }
+  if (p && p.c === 'red') {
+    chessSel = { r: r, c: c };
+    chessHints = Chess.legalMoves(chessBoard, r, c);
+  } else {
+    chessSel = null; chessHints = [];
+  }
+  drawChess();
+}
+function doChessMove(from, to, color) {
+  var res = Chess.makeMove(chessBoard, from, to);
+  chessHistory.push({ board: Chess.cloneBoard(chessBoard), captured: { red: chessCaptured.red.slice(), black: chessCaptured.black.slice() }, turn: chessTurn });
+  if (res.captured) {
+    chessCaptured[color].push(Chess.pieceName(res.captured.t, res.captured.c));
+    if (res.captured.t === 'G') {
+      chessOver = true;
+      document.getElementById('chessstatus').textContent = color === 'red' ? '你赢了！吃掉了黑方老将' : '电脑赢了，吃掉了你的老帅';
+    }
+  }
+  chessBoard = res.board;
+}
+function afterRedMove() {
+  if (chessOver) { return; }
+  if (!Chess.findGeneral(chessBoard, 'black')) { return; }
+  var blackMoves = Chess.allLegalMoves(chessBoard, 'black');
+  if (blackMoves.length === 0) {
+    chessOver = true;
+    document.getElementById('chessstatus').textContent = '你赢了！黑方无棋可走';
+    return;
+  }
+  chessTurn = 'black';
+  document.getElementById('chessstatus').textContent = '电脑想棋中…';
+  chessBusy = true;
+  setTimeout(function () {
+    var moves = Chess.allLegalMoves(chessBoard, 'black');
+    if (!moves.length) { chessOver = true; document.getElementById('chessstatus').textContent = '你赢了！黑方无棋可走'; chessBusy = false; return; }
+    var caps = [];
+    for (var i = 0; i < moves.length; i++) {
+      var target = chessBoard[moves[i].to.r][moves[i].to.c];
+      if (target) { caps.push(moves[i]); }
+    }
+    var pick = caps.length ? caps[Math.floor(Math.random() * caps.length)] : moves[Math.floor(Math.random() * moves.length)];
+    doChessMove(pick.from, pick.to, 'black');
+    chessTurn = 'red';
+    chessBusy = false;
+    if (!chessOver) {
+      if (Chess.isInCheck(chessBoard, 'red')) {
+        document.getElementById('chessstatus').textContent = '将军！轮到你了（红方）';
+      } else {
+        document.getElementById('chessstatus').textContent = '轮到你了（红方）';
+      }
+      var redMoves = Chess.allLegalMoves(chessBoard, 'red');
+      if (redMoves.length === 0) {
+        chessOver = true;
+        document.getElementById('chessstatus').textContent = '电脑赢了，你无棋可走';
+      }
+    }
+    drawChess();
+  }, 600);
+}
+function undoChess() {
+  if (chessBusy) { return; }
+  // Undo one full round (black + red) if possible, else one move.
+  if (chessHistory.length === 0) { return; }
+  var last = chessHistory.pop();
+  chessBoard = last.board;
+  chessCaptured = last.captured;
+  chessTurn = 'red'; chessOver = false; chessSel = null; chessHints = [];
+  if (chessHistory.length > 0) {
+    var prev = chessHistory.pop();
+    chessBoard = prev.board;
+    chessCaptured = prev.captured;
+  }
+  document.getElementById('chessstatus').textContent = '轮到你了（红方）';
+  drawChess();
+}
+
+// ---- cold facts ----
+var FACTS = [
+'蜜蜂能认出人脸，它们靠记住面部特征找到回家的路。',
+'章鱼有三颗心脏，其中两颗负责给鳃供血，游泳时其中一颗会停跳。',
+'香蕉是浆果，草莓从植物学上说不是浆果。',
+'人的骨头在潮湿时比混凝土还坚固，单位重量强度是混凝土的五倍。',
+'海獭睡觉时会手拉手，防止被水流冲散。',
+'企鹅的膝盖藏在羽毛下面，看起来像没有膝盖。',
+'长颈鹿的舌头有 45 厘米长，而且是蓝黑色的。',
+'鲨鱼在恐龙出现之前就已经存在了，比树木还古老。',
+'世界上第一台计算机重达 27 吨，占了一个房间。',
+'蜂蜜永远不会变质，考古学家在古埃及墓里找到的蜂蜜还能吃。',
+'猫的呼噜声频率在 25 到 150 赫兹之间，有助于骨骼愈合。',
+'北极熊的毛其实是透明的，看起来白是因为反光。',
+'大象是唯一有四块膝盖的动物。',
+'人一生平均要走大约 18 万公里，足够绕地球四圈半。',
+'蝙蝠是唯一会飞的哺乳动物。',
+'金鱼的记忆不止 7 秒，它们能记住事情好几个月。',
+'月亮正在以每年 3.8 厘米的速度远离地球。',
+'你的身体里大约有 37 万亿个细胞。',
+'火烈鸟生下来是灰色的，吃了虾里的虾青素才变粉。',
+'世界上最短的战争只打了 38 分钟。',
+'树懒游起泳来比在树上爬得快三倍。',
+'人打喷嚏的速度可以达到每小时 160 公里。',
+'考拉的指纹和人类的几乎一模一样，连刑侦专家都难分辨。',
+'章鱼的血液是蓝色的，因为含铜不含铁。',
+'地球上所有的蚂蚁加起来，比所有人类还重。',
+'第一张自拍是 1839 年拍的，曝光花了十几分钟。',
+'海豚会给彼此起名字，用独特的哨声互相称呼。',
+'人的鼻子能记住大约 1 万亿种不同的气味。',
+'乌龟能通过屁股呼吸，学名叫泄殖腔呼吸。',
+'世界上最大的沙漠不是撒哈拉，是南极洲。',
+'蜗牛最多能睡三年。',
+'企鹅一次能跳出水面 3 米高。'
+];
+var currentFact = '';
+function showFact(text, dateLabel) {
+  currentFact = text;
+  document.getElementById('factbox').textContent = text;
+  document.getElementById('factdate').textContent = dateLabel || '';
+}
+function dailyFact() {
+  var now = new Date();
+  var start = new Date(now.getFullYear(), 0, 0);
+  var day = Math.floor((now.getTime() - start.getTime()) / 86400000);
+  var idx = day % FACTS.length;
+  showFact(FACTS[idx], now.getFullYear() + '年' + (now.getMonth() + 1) + '月' + now.getDate() + '日 · 第 ' + (idx + 1) + ' 条');
+}
+function randomFact() {
+  var idx = Math.floor(Math.random() * FACTS.length);
+  showFact(FACTS[idx], '随机一条 · 第 ' + (idx + 1) + ' 条');
+}
+function copyFact() {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(currentFact);
+  } else {
+    var ta = document.createElement('textarea');
+    ta.value = currentFact;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+  }
+  alert('已复制');
+}
+
+// ---- doodle ----
+var doodleCtx = null;
+var drawing = false;
+var erasing = false;
+var doodleStack = [];
+function initDoodle() {
+  var cv = document.getElementById('doodle');
+  doodleCtx = cv.getContext('2d');
+  doodleCtx.lineCap = 'round';
+  doodleCtx.lineJoin = 'round';
+  doodleCtx.fillStyle = '#ffffff';
+  doodleCtx.fillRect(0, 0, cv.width, cv.height);
+  saveDoodleState();
+  cv.addEventListener('mousedown', function (e) { drawing = true; doodleCtx.beginPath(); var p = doodlePos(e); doodleCtx.moveTo(p.x, p.y); });
+  cv.addEventListener('mousemove', function (e) {
+    if (!drawing) { return; }
+    var p = doodlePos(e);
+    doodleCtx.strokeStyle = erasing ? '#ffffff' : document.getElementById('brushcolor').value;
+    doodleCtx.lineWidth = parseInt(document.getElementById('brushsize').value, 10);
+    doodleCtx.lineTo(p.x, p.y);
+    doodleCtx.stroke();
+    doodleCtx.beginPath();
+    doodleCtx.moveTo(p.x, p.y);
+  });
+  window.addEventListener('mouseup', function () { if (drawing) { drawing = false; saveDoodleState(); } });
+  cv.addEventListener('touchstart', function (e) { e.preventDefault(); drawing = true; doodleCtx.beginPath(); var p = doodleTouchPos(e); doodleCtx.moveTo(p.x, p.y); }, { passive: false });
+  cv.addEventListener('touchmove', function (e) {
+    e.preventDefault();
+    if (!drawing) { return; }
+    var p = doodleTouchPos(e);
+    doodleCtx.strokeStyle = erasing ? '#ffffff' : document.getElementById('brushcolor').value;
+    doodleCtx.lineWidth = parseInt(document.getElementById('brushsize').value, 10);
+    doodleCtx.lineTo(p.x, p.y);
+    doodleCtx.stroke();
+    doodleCtx.beginPath();
+    doodleCtx.moveTo(p.x, p.y);
+  }, { passive: false });
+  cv.addEventListener('touchend', function () { if (drawing) { drawing = false; saveDoodleState(); } });
+}
+function doodlePos(e) {
+  var cv = document.getElementById('doodle');
+  var rect = cv.getBoundingClientRect();
+  return { x: (e.clientX - rect.left) * cv.width / rect.width, y: (e.clientY - rect.top) * cv.height / rect.height };
+}
+function doodleTouchPos(e) {
+  var cv = document.getElementById('doodle');
+  var rect = cv.getBoundingClientRect();
+  var t = e.touches[0];
+  return { x: (t.clientX - rect.left) * cv.width / rect.width, y: (t.clientY - rect.top) * cv.height / rect.height };
+}
+function saveDoodleState() {
+  var cv = document.getElementById('doodle');
+  doodleStack.push(cv.toDataURL());
+  if (doodleStack.length > 30) { doodleStack.shift(); }
+}
+function toggleEraser() {
+  erasing = !erasing;
+  document.getElementById('eraserbtn').textContent = erasing ? '橡皮擦（开）' : '橡皮擦';
+}
+function undoDoodle() {
+  if (doodleStack.length <= 1) { return; }
+  doodleStack.pop();
+  var img = new Image();
+  img.onload = function () {
+    var cv = document.getElementById('doodle');
+    doodleCtx.clearRect(0, 0, cv.width, cv.height);
+    doodleCtx.drawImage(img, 0, 0);
+  };
+  img.src = doodleStack[doodleStack.length - 1];
+}
+function clearDoodle() {
+  var cv = document.getElementById('doodle');
+  doodleCtx.fillStyle = '#ffffff';
+  doodleCtx.fillRect(0, 0, cv.width, cv.height);
+  saveDoodleState();
+}
+function downloadDoodle() {
+  var a = document.createElement('a');
+  a.href = document.getElementById('doodle').toDataURL('image/png');
+  a.download = 'doodle.png';
+  a.click();
+}
+
+// ---- breathing ----
+var breathTimer = null;
+var breathPhase = '';
+var breathLeft = 0;
+var breathTotal = 0;
+var breathRunning = false;
+function breathCountToday() {
+  try {
+    var raw = localStorage.getItem('breathCount');
+    if (!raw) { return 0; }
+    var o = JSON.parse(raw);
+    var today = new Date().toDateString();
+    if (o.date === today) { return o.count; }
+  } catch (e) {}
+  return 0;
+}
+function refreshBreathCount() {
+  document.getElementById('breathcount').textContent = String(breathCountToday());
+}
+function toggleBreath() {
+  if (breathRunning) { stopBreath(false); return; }
+  startBreath();
+}
+function startBreath() {
+  breathRunning = true;
+  document.getElementById('breathbtn').textContent = '暂停';
+  breathTotal = parseInt(document.getElementById('breathdur').value, 10);
+  breathLeft = breathTotal;
+  runBreathPhase('in');
+}
+function stopBreath(done) {
+  breathRunning = false;
+  if (breathTimer) { clearTimeout(breathTimer); breathTimer = null; }
+  document.getElementById('breathbtn').textContent = '开始';
+  var circle = document.getElementById('breathcircle');
+  circle.style.width = '220px';
+  circle.style.height = '220px';
+  circle.textContent = done ? '完成' : '已暂停';
+  if (done) {
+    try {
+      var today = new Date().toDateString();
+      var raw = localStorage.getItem('breathCount');
+      var o = raw ? JSON.parse(raw) : { date: today, count: 0 };
+      if (o.date !== today) { o = { date: today, count: 0 }; }
+      o.count += 1;
+      localStorage.setItem('breathCount', JSON.stringify(o));
+    } catch (e) {}
+    refreshBreathCount();
+  }
+}
+function runBreathPhase(phase) {
+  if (!breathRunning) { return; }
+  if (breathLeft <= 0) { stopBreath(true); return; }
+  var mode = document.getElementById('breathmode').value;
+  var circle = document.getElementById('breathcircle');
+  var steps;
+  if (mode === '478') {
+    steps = [{ p: 'in', label: '吸气', secs: 4 }, { p: 'hold', label: '屏住', secs: 7 }, { p: 'out', label: '呼气', secs: 8 }];
+  } else {
+    steps = [{ p: 'in', label: '吸气', secs: 4 }, { p: 'hold', label: '屏住', secs: 4 }, { p: 'out', label: '呼气', secs: 4 }, { p: 'hold2', label: '屏住', secs: 4 }];
+  }
+  var idx = 0;
+  for (var i = 0; i < steps.length; i++) { if (steps[i].p === phase) { idx = i; } }
+  var step = steps[idx];
+  circle.textContent = step.label;
+  if (step.p === 'in') { circle.style.width = '300px'; circle.style.height = '300px'; }
+  if (step.p === 'out') { circle.style.width = '160px'; circle.style.height = '160px'; }
+  var secs = Math.min(step.secs, breathLeft);
+  breathLeft -= secs;
+  var next = steps[(idx + 1) % steps.length].p;
+  breathTimer = setTimeout(function () { runBreathPhase(next); }, secs * 1000);
+}
+
+// ---- interactive novel ----
+var NOVEL = {
+  s1: { text: '凌晨两点十七分，便利店的灯还亮着。你是今晚的值班店员阿南，店里只剩你一个活人——至少你以为是这样。收银台后面传来一声很轻的“叮”，像有人放下了一罐饮料。你抬起头，货架尽头站着一个穿雨衣的人，雨衣上没有一滴水。', choices: [{ text: '问他要买什么', next: 's2a' }, { text: '假装没看见，继续擦柜台', next: 's2b' }] },
+  s2a: { text: '“一包烟，和一句话。”雨衣人说，“这句话是留给你的：今晚三点，电台会播一首没人点过的歌，听到前奏就把店门锁上。”他付了钱，钱是湿的，上面印着明天的日期。你看了一眼墙上的钟：两点四十一分。', choices: [{ text: '三点准时把店门锁上', next: 's3a' }, { text: '不信，继续开着门等客人', next: 's3b' }] },
+  s2b: { text: '你低下头擦柜台，擦了三遍，雨衣人还在原地，一动不动。你余光看见他的雨衣下面没有脚，只有一小滩水，水里映着天花板的日光灯——灯是灭的，可水里那盏灯是亮的。你手里的抹布掉在了地上。', choices: [{ text: '捡起抹布，抬头直视他', next: 's3a' }, { text: '转身跑向后门', next: 's3b' }] },
+  s3a: { text: '三点整，收音机里真的响起了一首歌，前奏只有三秒，像有人在空房间里敲玻璃。你锁上门，回头一看，雨衣人不见了，收银台上多了一张纸条：“谢谢你锁门。今晚的雨，只下给不锁门的人。”窗外雨声忽然停了，街道安静得像被按了暂停。', choices: [{ text: '打开纸条背面，看看还有什么', next: 's4a' }, { text: '把纸条收进口袋，下班回家', next: 's4b' }] },
+  s3b: { text: '你没锁门。三点整，收音机没有响，店里的灯却一盏接一盏灭了，只剩收银台上方那盏还亮着。门口的风铃自己响了起来，没有风。你听见有人在门外喊你的名字，声音和你一模一样。', choices: [{ text: '应一声，走出去看看', next: 's4b' }, { text: '躲进仓库，把门顶住', next: 's4a' }] },
+  s4a: { text: '纸条背面写着一行小字：“明天同一时间，还来。”你笑了，把纸条夹进收银台的账本里。从那天起，每晚三点你都会多准备一包烟，放在收银台边上。第二天早上，烟不见了，钱放在原地，湿漉漉的，日期是后天。——《深夜便利店的灯》完', choices: [] },
+  s4b: { text: '你推开门，街道空无一人，雨停了，地面干得像没下过雨。便利店的灯在你身后熄灭，招牌上的字一个一个暗下去，只剩一个“灯”字还亮着。你忽然明白：这家店只在有人守夜的时候才存在，而你，就是今晚的守夜人。——《深夜便利店的灯》完', choices: [] }
+};
+var novelPath = ['s1'];
+var novelVotes = {};
+var novelVoted = {};
+function novelCurrent() { return novelPath[novelPath.length - 1]; }
+function renderNovel() {
+  var id = novelCurrent();
+  var scene = NOVEL[id];
+  var html = '<p class="story">' + esc(scene.text) + '</p>';
+  if (scene.choices.length === 0) {
+    html += '<p><b>故事结束了。你的选择被记下了，谢谢参与。</b></p>';
+  } else {
+    for (var i = 0; i < scene.choices.length; i++) {
+      var key = id + '-' + i;
+      var total = 0;
+      for (var k in novelVotes) {
+        if (k.indexOf(id + '-') === 0) { total += novelVotes[k]; }
+      }
+      var mine = novelVotes[key] || 0;
+      var pct = total ? Math.round(mine * 100 / total) : 0;
+      var voted = novelVoted[key];
+      html += '<button class="choice" onclick="novelChoose(' + i + ')">' + esc(scene.choices[i].text) + (voted ? ' —— 已投，全站 ' + pct + '% 选了这条（' + mine + '/' + total + '票）' : '') + '</button>';
+    }
+  }
+  document.getElementById('novelbox').innerHTML = html;
+}
+function novelChoose(i) {
+  var id = novelCurrent();
+  var scene = NOVEL[id];
+  var key = id + '-' + i;
+  novelVoted[key] = true;
+  fetch('/api/novel/vote', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key: key }) }).then(function (res) { return res.json(); }).then(function (data) {
+    if (data.votes) { novelVotes = data.votes; }
+    novelPath.push(scene.choices[i].next);
+    renderNovel();
+  }).catch(function () {
+    novelPath.push(scene.choices[i].next);
+    renderNovel();
+  });
+}
+function novelBack() {
+  if (novelPath.length > 1) { novelPath.pop(); renderNovel(); }
+}
+function novelRestart() { novelPath = ['s1']; renderNovel(); }
+function loadNovelVotes() {
+  fetch('/api/novel/votes').then(function (res) { return res.json(); }).then(function (data) { novelVotes = data || {}; renderNovel(); }).catch(function () { renderNovel(); });
+}
+
+// ---- init ----
+loadRadar();
+newChessGame();
+dailyFact();
+initDoodle();
+refreshBreathCount();
+loadNovelVotes();
+</script>
+</body>
+</html>
